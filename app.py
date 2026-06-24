@@ -7,6 +7,10 @@ app = Flask(__name__)
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "python", "bankguard.db")
 
+# For Render deployment — use environment variable if set
+if os.environ.get("RENDER"):
+    DB_PATH = os.path.join(os.path.dirname(__file__), "python", "bankguard.db")
+
 
 def get_db():
     """Connect to the BankGuard database."""
@@ -149,4 +153,4 @@ def rules():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=False, host='0.0.0.0', port=5000)
