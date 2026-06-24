@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% set title = customer.first_name + " " + customer.last_name %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-subtitle">Customer ID #{{ customer.customer_id }} · Customer since {{ customer.customer_since }}</div>
+  <a href="/customers" class="btn-secondary">← Back to Customers</a>
+</div>
+
+<!-- CUSTOMER INFO CARD -->
+<div class="profile-card">
+  <div class="profile-grid">
+    <div class="profile-field">
+      <div class="profile-label">Full Name</div>
+      <div class="profile-value">{{ customer.first_name }} {{ customer.last_name }}</div>
+    </div>
+    <div class="profile-field">
+      <div class="profile-label">Monthly Income</div>
+      <div class="profile-value">R{{ "{:,.2f}".format(customer.monthly_income) }}</div>
+    </div>
+    <div class="profile-field">
+      <div class="profile-label">Employment Status</div>
+      <div class="profile-value">{{ customer.employment_status }}</div>
+    </div>
+    <div class="profile-field">
+      <div class="profile-label">Phone</div>
+      <div class="profile-value">{{ customer.phone }}</div>
+    </div>
+    <div class="profile-field">
+      <div class="profile-label">Email</div>
+      <div class="profile-value">{{ customer.email }}</div>
+    </div>
+    <div class="profile-field">
+      <div class="profile-label">Address</div>
+      <div class="profile-value">{{ customer.address }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- ACCOUNTS -->
+<div class="section-title" style="margin-top: 2rem;">Accounts</div>
+<div class="cards-row">
+  {% for acc in accounts %}
+  <div class="mini-card">
+    <div class="mini-card-label">{{ acc.account_type }}</div>
+    <div class="mini-card-value">R{{ "{:,.2f}".format(acc.balance) }}</div>
+    <div class="mini-card-sub">{{ acc.account_number }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- TRANSACTIONS -->
+<div class="section-title" style="margin-top: 2rem;">Transaction History</div>
+<div class="table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Amount</th>
+        <th>Type</th>
+        <th>Location</th>
+        <th>Risk Score</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for txn in transactions %}
+      <tr class="{% if txn.is_flagged %}row-flagged{% endif %}">
+        <td>{{ txn.transaction_date }}</td>
+        <td><strong>R{{ "{:,.2f}".format(txn.amount) }}</strong></td>
+        <td><span class="spec-badge">{{ txn.transaction_type }}</span></td>
+        <td>{{ txn.location }}</td>
+        <td>
+          {% if txn.risk_score >= 70 %}
+            <span class="risk-badge risk-high">{{ txn.risk_score }}</span>
+          {% elif txn.risk_score >= 40 %}
+            <span class="risk-badge risk-medium">{{ txn.risk_score }}</span>
+          {% else %}
+            <span class="risk-badge risk-low">{{ txn.risk_score }}</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if txn.is_flagged %}
+            <span class="status-badge status-flagged">⚠ Flagged</span>
+          {% else %}
+            <span class="status-badge status-clear">Clear</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- LOANS -->
+{% if loans %}
+<div class="section-title" style="margin-top: 2rem;">Loan Applications</div>
+<div class="table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Loan Amount</th>
+        <th>Purpose</th>
+        <th>Credit Score</th>
+        <th>Risk Category</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for loan in loans %}
+      <tr>
+        <td><strong>R{{ "{:,.2f}".format(loan.loan_amount) }}</strong></td>
+        <td>{{ loan.loan_purpose }}</td>
+        <td>{{ loan.credit_score }}</td>
+        <td>
+          <span class="risk-badge risk-{{ loan.risk_category | lower }}">{{ loan.risk_category }}</span>
+        </td>
+        <td>
+          {% if loan.status == 'Approved' %}
+            <span class="status-badge status-clear">Approved</span>
+          {% else %}
+            <span class="status-badge status-flagged">Declined</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% endblock %}

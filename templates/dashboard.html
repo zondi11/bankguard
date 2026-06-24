@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% set title = "Risk Dashboard" %}
+
+{% block content %}
+
+<!-- KPI CARDS -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-icon">👥</div>
+    <div class="kpi-info">
+      <div class="kpi-value">{{ total_customers }}</div>
+      <div class="kpi-label">Total Customers</div>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon">💳</div>
+    <div class="kpi-info">
+      <div class="kpi-value">{{ total_transactions }}</div>
+      <div class="kpi-label">Total Transactions</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-alert">
+    <div class="kpi-icon">⚠️</div>
+    <div class="kpi-info">
+      <div class="kpi-value">{{ flagged_transactions }}</div>
+      <div class="kpi-label">Flagged Transactions</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-alert">
+    <div class="kpi-icon">💰</div>
+    <div class="kpi-info">
+      <div class="kpi-value">R{{ "{:,.0f}".format(total_flagged_amount) }}</div>
+      <div class="kpi-label">Flagged Amount</div>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon">🏦</div>
+    <div class="kpi-info">
+      <div class="kpi-value">{{ total_loans }}</div>
+      <div class="kpi-label">Loan Applications</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-alert">
+    <div class="kpi-icon">🚨</div>
+    <div class="kpi-info">
+      <div class="kpi-value">{{ high_risk_loans }}</div>
+      <div class="kpi-label">High Risk Loans</div>
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS -->
+<div class="charts-grid">
+  <div class="chart-card">
+    <div class="chart-title">Loan Risk Distribution</div>
+    <canvas id="riskChart"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Transactions by Type</div>
+    <canvas id="typeChart"></canvas>
+  </div>
+</div>
+
+<!-- QUICK ACTIONS -->
+<div class="quick-actions">
+  <div class="section-title">Quick Actions</div>
+  <div class="actions-grid">
+    <a href="/transactions" class="action-card">
+      <div class="action-icon">⚠️</div>
+      <div class="action-label">View Flagged Transactions</div>
+    </a>
+    <a href="/customers" class="action-card">
+      <div class="action-icon">👥</div>
+      <div class="action-label">Customer Profiles</div>
+    </a>
+    <a href="/loans" class="action-card">
+      <div class="action-icon">🏦</div>
+      <div class="action-label">Loan Risk Scores</div>
+    </a>
+    <a href="/rules" class="action-card">
+      <div class="action-icon">📋</div>
+      <div class="action-label">Fraud Rules</div>
+    </a>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const riskData = {{ risk_distribution | tojson }};
+new Chart(document.getElementById('riskChart'), {
+  type: 'doughnut',
+  data: {
+    labels: riskData.map(d => d.risk_category),
+    datasets: [{
+      data: riskData.map(d => d.count),
+      backgroundColor: ['#00C9A7', '#FFB547', '#F65164'],
+      borderWidth: 2,
+      borderColor: '#0a0a0a'
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        labels: { color: '#aaaaaa', font: { family: 'Rajdhani', size: 13 } }
+      }
+    }
+  }
+});
+
+const typeData = {{ transaction_types | tojson }};
+new Chart(document.getElementById('typeChart'), {
+  type: 'bar',
+  data: {
+    labels: typeData.map(d => d.transaction_type),
+    datasets: [{
+      label: 'Count',
+      data: typeData.map(d => d.count),
+      backgroundColor: '#00bcd4',
+      borderRadius: 4,
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#aaaaaa', font: { family: 'Rajdhani' } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+      y: { ticks: { color: '#aaaaaa', font: { family: 'Rajdhani' } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+    }
+  }
+});
+</script>
+{% endblock %}

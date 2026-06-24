@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% set title = "Transactions" %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-subtitle">{{ transactions|length }} total transactions — sorted by risk score</div>
+</div>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" 
+         placeholder="Search by customer, account, or location..." 
+         onkeyup="filterTable()" />
+</div>
+
+<div class="table-card">
+  <table class="data-table" id="transactionsTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Customer</th>
+        <th>Account</th>
+        <th>Date</th>
+        <th>Amount</th>
+        <th>Type</th>
+        <th>Location</th>
+        <th>Risk Score</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for txn in transactions %}
+      <tr class="{% if txn.is_flagged %}row-flagged{% endif %}">
+        <td><span class="id-badge">{{ txn.transaction_id }}</span></td>
+        <td><strong>{{ txn.customer_name }}</strong></td>
+        <td>{{ txn.account_number }}</td>
+        <td>{{ txn.transaction_date }}</td>
+        <td><strong>R{{ "{:,.2f}".format(txn.amount) }}</strong></td>
+        <td><span class="spec-badge">{{ txn.transaction_type }}</span></td>
+        <td>{{ txn.location }}</td>
+        <td>
+          {% if txn.risk_score >= 70 %}
+            <span class="risk-badge risk-high">{{ txn.risk_score }}</span>
+          {% elif txn.risk_score >= 40 %}
+            <span class="risk-badge risk-medium">{{ txn.risk_score }}</span>
+          {% else %}
+            <span class="risk-badge risk-low">{{ txn.risk_score }}</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if txn.is_flagged %}
+            <span class="status-badge status-flagged">⚠ Flagged</span>
+          {% else %}
+            <span class="status-badge status-clear">Clear</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% if txn.is_flagged and txn.flag_reason %}
+      <tr class="row-reason">
+        <td></td>
+        <td colspan="8" class="reason-text">└─ {{ txn.flag_reason }}</td>
+      </tr>
+      {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTable() {
+  const input = document.getElementById('searchInput').value.toLowerCase();
+  const rows = document.querySelectorAll('#transactionsTable tbody tr');
+  rows.forEach(row => {
+    if (!row.classList.contains('row-reason')) {
+      row.style.display = row.textContent.toLowerCase().includes(input) ? '' : 'none';
+    }
+  });
+}
+</script>
+{% endblock %}

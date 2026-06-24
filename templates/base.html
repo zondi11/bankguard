@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BankGuard — {{ title }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.crossorigin.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- SIDEBAR NAV -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">🛡</span>
+    <div>
+      <div class="logo-name">BankGuard</div>
+      <div class="logo-sub">Risk & Fraud Platform</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="/" class="nav-item {% if request.path == '/' %}active{% endif %}">
+      <span class="nav-icon">📊</span>
+      <span>Dashboard</span>
+    </a>
+    <a href="/transactions" class="nav-item {% if '/transactions' in request.path %}active{% endif %}">
+      <span class="nav-icon">💳</span>
+      <span>Transactions</span>
+    </a>
+    <a href="/customers" class="nav-item {% if '/customer' in request.path %}active{% endif %}">
+      <span class="nav-icon">👥</span>
+      <span>Customers</span>
+    </a>
+    <a href="/loans" class="nav-item {% if '/loans' in request.path %}active{% endif %}">
+      <span class="nav-icon">🏦</span>
+      <span>Loan Applications</span>
+    </a>
+    <a href="/rules" class="nav-item {% if '/rules' in request.path %}active{% endif %}">
+      <span class="nav-icon">📋</span>
+      <span>Fraud Rules</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="user-avatar">SZ</div>
+      <div>
+        <div class="user-name">Sithembele Zondi</div>
+        <div class="user-role">Risk Analyst</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-title">{{ title }}</div>
+    <div class="topbar-right">
+      <span class="topbar-date" id="datetime"></span>
+    </div>
+  </header>
+
+  <div class="content">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<script>
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('datetime').textContent = 
+      now.toLocaleDateString('en-ZA') + ' · ' + 
+      now.toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit'});
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

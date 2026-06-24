@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% set title = "Fraud Detection Rules" %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-subtitle">{{ rules|length }} active fraud detection rules — methodology documentation</div>
+</div>
+
+<div class="cards-row" style="flex-wrap: wrap;">
+  {% for rule in rules %}
+  <div class="rule-card">
+    <div class="rule-header">
+      <div class="rule-name">{{ rule.rule_name }}</div>
+      <div class="rule-weight">+{{ rule.risk_weight }} pts</div>
+    </div>
+    <div class="rule-description">{{ rule.description }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="section-title" style="margin-top: 2rem;">How Risk Scoring Works</div>
+<div class="form-card">
+  <p class="info-text">
+    Each transaction is evaluated against all active fraud rules. When a rule's conditions
+    are met, its risk weight is added to the transaction's total risk score (capped at 100).
+  </p>
+  <p class="info-text">
+    Transactions scoring <strong>50 or above</strong> are automatically flagged for review
+    by the fraud team. This threshold balances catching genuine fraud against generating
+    excessive false positives that burden manual review processes.
+  </p>
+  <div class="risk-scale">
+    <div class="risk-scale-item">
+      <span class="risk-badge risk-low">0-39</span>
+      <span>Low Risk — No action required</span>
+    </div>
+    <div class="risk-scale-item">
+      <span class="risk-badge risk-medium">40-69</span>
+      <span>Medium Risk — Monitor account activity</span>
+    </div>
+    <div class="risk-scale-item">
+      <span class="risk-badge risk-high">70-100</span>
+      <span>High Risk — Immediate review required</span>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

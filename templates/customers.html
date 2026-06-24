@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% set title = "Customers" %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-subtitle">{{ customers|length }} registered customers</div>
+</div>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" 
+         placeholder="Search by name, employment status..." 
+         onkeyup="filterTable()" />
+</div>
+
+<div class="table-card">
+  <table class="data-table" id="customersTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Full Name</th>
+        <th>Monthly Income</th>
+        <th>Employment</th>
+        <th>Accounts</th>
+        <th>Total Balance</th>
+        <th>Customer Since</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cust in customers %}
+      <tr>
+        <td><span class="id-badge">{{ cust.customer_id }}</span></td>
+        <td><strong>{{ cust.first_name }} {{ cust.last_name }}</strong></td>
+        <td>R{{ "{:,.2f}".format(cust.monthly_income) }}</td>
+        <td>
+          <span class="emp-badge emp-{{ cust.employment_status | lower | replace('-', '') }}">
+            {{ cust.employment_status }}
+          </span>
+        </td>
+        <td>{{ cust.account_count }}</td>
+        <td><strong>R{{ "{:,.2f}".format(cust.total_balance) }}</strong></td>
+        <td>{{ cust.customer_since }}</td>
+        <td><a href="/customer/{{ cust.customer_id }}" class="btn-link">View Profile →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTable() {
+  const input = document.getElementById('searchInput').value.toLowerCase();
+  const rows = document.querySelectorAll('#customersTable tbody tr');
+  rows.forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(input) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

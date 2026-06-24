@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% set title = "Loan Applications" %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-subtitle">{{ loans|length }} total loan applications — sorted by risk score</div>
+</div>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" 
+         placeholder="Search by customer, purpose, or status..." 
+         onkeyup="filterTable()" />
+</div>
+
+<div class="table-card">
+  <table class="data-table" id="loansTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Customer</th>
+        <th>Amount</th>
+        <th>Purpose</th>
+        <th>Income</th>
+        <th>Employment</th>
+        <th>Credit Score</th>
+        <th>Risk Score</th>
+        <th>Category</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for loan in loans %}
+      <tr>
+        <td><span class="id-badge">{{ loan.loan_id }}</span></td>
+        <td><strong>{{ loan.customer_name }}</strong></td>
+        <td><strong>R{{ "{:,.2f}".format(loan.loan_amount) }}</strong></td>
+        <td>{{ loan.loan_purpose }}</td>
+        <td>R{{ "{:,.2f}".format(loan.monthly_income) }}</td>
+        <td>
+          <span class="emp-badge emp-{{ loan.employment_status | lower | replace('-', '') }}">
+            {{ loan.employment_status }}
+          </span>
+        </td>
+        <td>{{ loan.credit_score }}</td>
+        <td>
+          {% if loan.risk_score >= 60 %}
+            <span class="risk-badge risk-high">{{ loan.risk_score }}</span>
+          {% elif loan.risk_score >= 30 %}
+            <span class="risk-badge risk-medium">{{ loan.risk_score }}</span>
+          {% else %}
+            <span class="risk-badge risk-low">{{ loan.risk_score }}</span>
+          {% endif %}
+        </td>
+        <td>
+          <span class="risk-badge risk-{{ loan.risk_category | lower }}">{{ loan.risk_category }}</span>
+        </td>
+        <td>
+          {% if loan.status == 'Approved' %}
+            <span class="status-badge status-clear">Approved</span>
+          {% elif loan.status == 'Declined' %}
+            <span class="status-badge status-flagged">Declined</span>
+          {% else %}
+            <span class="status-badge status-pending">Pending</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTable() {
+  const input = document.getElementById('searchInput').value.toLowerCase();
+  const rows = document.querySelectorAll('#loansTable tbody tr');
+  rows.forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(input) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}
